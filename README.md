@@ -21,10 +21,10 @@
 
 ### 🔍 3. Outlier Detection & Removal
 - Detects outliers across all numerical features using the **Interquartile Range (IQR)** method.
-- Removes outliers and drops duplicate rows to ensure data integrity.
+- Drops duplicate rows and impossible sizes, and removes outliers from the training data only.
 
 ### 📊 4. Feature Engineering & Scaling
-- Encodes ordinal categorical features (`cut`, `color`, `clarity`) with `LabelEncoder`.
+- Encodes `cut`, `color` and `clarity` by their real quality order.
 - Applies `StandardScaler` to normalize features and an 80/20 train-test split with a fixed seed.
 
 ### 🧪 5. Model Evaluation
@@ -39,7 +39,7 @@
 graph TD
     A[diamonds.csv] --> B[EDA & Visualization]
     B --> C[Outlier Detection & Removal]
-    C --> D[Label Encoding of Categorical Features]
+    C --> D[Quality-Order Encoding of Categorical Features]
     D --> E[StandardScaler + Train/Test Split]
     E --> F[Linear Regression Model]
     F --> G[Evaluation - R2, MAE, MSE, RMSE]
@@ -51,7 +51,7 @@ graph TD
 ## 🛠️ Technology Stack
 
 ### Backend / Core
-- **Machine Learning**: scikit-learn (`LinearRegression`, `StandardScaler`, `LabelEncoder`)
+- **Machine Learning**: scikit-learn (`LinearRegression`, `StandardScaler`)
 - **Programming Language**: Python
 
 ### Data & Processing
@@ -89,11 +89,24 @@ Execute the notebook cells sequentially to perform data loading, EDA, preprocess
 
 ---
 
+## 📏 Results
+
+Scores on 10,755 test diamonds that were not used for training. The test set keeps the expensive diamonds.
+
+| Model | R² | MAE | RMSE |
+|---|---|---|---|
+| All 9 features (saved model) | **0.900** | $737 | $1,249 |
+| Without cut, color, clarity and depth | 0.856 | $843 | $1,494 |
+
+An earlier version reported R² 0.89 with an MAE of $613. That test set had no expensive diamonds, because outliers were removed before the split.
+
+---
+
 ## 🧪 Testing & Verification
 
 There are no automated tests in this repository. To verify the pipeline:
 
-- Confirm the model achieves an **R² of 0.89 (89%)** on the full-feature model, explaining most of the variance in price.
+- Confirm the full-feature model reaches an **R² of 0.90** on the test set.
 - Review the MAE, MSE, and RMSE metrics printed after each model training run.
 - The reduced-feature experiment shows the effect of dropping low-correlation features on model performance.
 
